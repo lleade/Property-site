@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link href="src/output.css" rel="stylesheet">
+  
+  <style>
+    .hero-slide {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 600px;
+      overflow: hidden;
+    }
+    
+    .hero-slide-item {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+      background-size: cover;
+      background-position: center;
+    }
+    
+    .hero-slide-item.active {
+      opacity: 1;
+    }
+    
+    .hero-slide-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    .property-slider-container {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .property-slider {
+      display: flex;
+      transition: transform 0.5s ease;
+    }
+    
+    .property-slide {
+      min-width: 100%;
+      padding: 0 0.5rem;
+    }
+    
+    @media (min-width: 768px) {
+      .property-slide {
+        min-width: 50%;
+      }
+    }
+    
+    @media (min-width: 1024px) {
+      .property-slide {
+        min-width: 33.333%;
+      }
+    }
+
+    .site-nav {
+      position: absolute;
+      top: 2rem;
+      left: 0;
+      right: 0;
+      width: 80%;
+      max-width: 1200px;
+      margin: 0 auto;
+      z-index: 1000;
+      background: transparent;
+    }
+
+    .site-nav .container {
+      background: #005555;
+      border-radius: 0.75rem;
+      padding: 1rem 2rem;
+    }
+
+    .site-nav .logo {
+      color: rgba(255, 255, 255, 0.796);
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .site-menu {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 2rem;
+    }
+
+    .site-menu > li {
+      position: relative;
+    }
+
+    .site-menu > li > a {
+      color: rgba(255, 255, 255, 0.601);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 0.5rem 0;
+      display: block;
+      transition: color 0.3s;
+    }
+
+    .site-menu > li > a:hover {
+      color: white;
+    }
+
+    .site-menu > li.active > a {
+      color: white;
+    }
+
+    /* Dropdown Styles */
+    .site-menu li.has-children {
+      position: relative;
+    }
+
+    .site-menu .dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: white;
+      min-width: 200px;
+      padding: 0.5rem 0;
+      border-radius: 0.5rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+      list-style: none;
+      margin: 0;
+      margin-top: 0.5rem;
+    }
+
+    .site-menu li.has-children:hover > .dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .site-menu .dropdown li {
+      position: relative;
+    }
+
+    .site-menu .dropdown a {
+      color: #374151;
+      padding: 0.75rem 1.5rem;
+      display: block;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+
+    .site-menu .dropdown a:hover {
+      background: #f3f4f6;
+      color: #1a5f7a;
+      padding-left: 2rem;
+    }
+
+    .site-menu .dropdown .dropdown {
+      left: 100%;
+      top: 0;
+    }
+
+    /* Mobile Menu Toggle */
+    .burger {
+      width: 30px;
+      height: 24px;
+      position: relative;
+      cursor: pointer;
+      display: none;
+    }
+
+    .burger span,
+    .burger span:before,
+    .burger span:after {
+      width: 100%;
+      height: 2px;
+      background: white;
+      position: absolute;
+      transition: all 0.3s;
+    }
+
+    .burger span {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .burger span:before {
+      content: '';
+      top: -8px;
+    }
+
+    .burger span:after {
+      content: '';
+      bottom: -8px;
+    }
+
+    @media (max-width: 1023px) {
+      .site-menu {
+        display: none !important;
+      }
+      .burger {
+        display: block;
+      }
+    }
+
+    /* Mobile Menu Sidebar */
+    .mobile-menu-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 9998;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .mobile-menu-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .mobile-menu-sidebar {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 80%;
+      max-width: 400px;
+      height: 100%;
+      background: white;
+      z-index: 9999;
+      transition: right 0.3s ease;
+      overflow-y: auto;
+      box-shadow: -2px 0 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .mobile-menu-sidebar.active {
+      right: 0;
+    }
+
+    .mobile-menu-header {
+      background: #005555;
+      padding: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mobile-menu-logo {
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .mobile-menu-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 2rem;
+      cursor: pointer;
+      padding: 0;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .mobile-menu-nav {
+      padding: 2rem 0;
+    }
+
+    .mobile-menu-nav ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .mobile-menu-nav > ul > li {
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    .mobile-menu-nav a {
+      display: block;
+      padding: 1rem 1.5rem;
+      color: #333;
+      text-decoration: none;
+      font-size: 1rem;
+      transition: background 0.2s;
+    }
+
+    .mobile-menu-nav a:hover {
+      background: #f5f5f5;
+    }
+
+    .mobile-menu-nav .has-children > a {
+      position: relative;
+      padding-right: 3rem;
+    }
+
+    .mobile-menu-nav .has-children > a::after {
+      content: '▼';
+      position: absolute;
+      right: 1.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.7rem;
+      transition: transform 0.3s;
+    }
+
+    .mobile-menu-nav .has-children.active > a::after {
+      transform: translateY(-50%) rotate(180deg);
+    }
+
+    .mobile-menu-nav .dropdown {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      background: #f9f9f9;
+    }
+
+    .mobile-menu-nav .has-children.active .dropdown {
+      max-height: 500px;
+    }
+
+    .mobile-menu-nav .dropdown li {
+      border-top: 1px solid #e5e5e5;
+    }
+
+    .mobile-menu-nav .dropdown a {
+      padding-left: 2.5rem;
+      font-size: 0.95rem;
+    }
+
+    .mobile-menu-nav .dropdown .dropdown a {
+      padding-left: 3.5rem;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body class="font-sans text-gray-800">
+  <!-- Preloader -->
+  <div class="preloader" id="preloader">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="site-nav">
+    <div class="container">
+      <div class="flex justify-between items-center">
+        <a href="index.html" class="logo">Property</a>
+        
+        <ul class="site-menu hidden lg:flex">
+          <li class="active"><a href="#">Home</a></li>
+          <li class="has-children">
+            <a href="#properties">Properties</a>
+            <ul class="dropdown">
+              <li><a href="#">Buy Property</a></li>
+              <li><a href="#">Sell Property</a></li>
+              <li class="has-children">
+                <a href="#">Dropdown</a>
+                <ul class="dropdown">
+                  <li><a href="#">Sub Menu One</a></li>
+                  <li><a href="#">Sub Menu Two</a></li>
+                  <li><a href="#">Sub Menu Three</a></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact Us</a></li>
+        </ul>
+
+        <a href="#" class="burger" id="mobile-menu-btn">
+          <span></span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu-overlay" id="mobileMenuOverlay"></div>
+  <div class="mobile-menu-sidebar" id="mobileMenuSidebar">
+    <div class="mobile-menu-header">
+      <a href="index.html" class="mobile-menu-logo">Property</a>
+      <button class="mobile-menu-close" id="mobileMenuClose">&times;</button>
+    </div>
+    <nav class="mobile-menu-nav">
+      <ul>
+        <li><a href="#">Home</a></li>
+        <li class="has-children">
+          <a href="#properties">Properties</a>
+          <ul class="dropdown">
+            <li><a href="#">Buy Property</a></li>
+            <li><a href="#">Sell Property</a></li>
+            <li class="has-children">
+              <a href="#">Dropdown</a>
+              <ul class="dropdown">
+                <li><a href="#">Sub Menu One</a></li>
+                <li><a href="#">Sub Menu Two</a></li>
+                <li><a href="#">Sub Menu Three</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact Us</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Hero Section with Slider -->
+  <section class="hero-slide flex items-center justify-center">
+    <!-- Slide 1 -->
+    <div class="hero-slide-item active" style="background-image: url('https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=1600')"></div>
+    <!-- Slide 2 -->
+    <div class="hero-slide-item" style="background-image: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1600')"></div>
+    <!-- Slide 3 -->
+    <div class="hero-slide-item" style="background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1600')"></div>
+    
+    <!-- Hero Content -->
+    <div class="container mx-auto px-4 text-center relative z-10">
+      <h1 class="text-4xl md:text-4xl font-bold mb-8 text-white">
+        Easiest way to find your dream home
+      </h1>
+      <form class="max-w-2xl mx-auto flex flex-col sm:flex-row gap-4">
+        <input 
+          type="text" 
+          placeholder="Your ZIP code or City. e.g. New York"
+          class="flex-1 px-6 py-4 rounded-full bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#1a5f7a]"
+        >
+        <button type="submit" class="btn-primary whitespace-nowrap">
+          Search
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Popular Properties Section -->
+  <section id="properties" class="py-20 bg-white">
+    <div class="container mx-auto px-4">
+      <div class="flex flex-col md:flex-row justify-between items-center mb-12">
+        <h2 class="text-3xl md:text-4xl font-bold text-[#1a5f7a] mb-4 md:mb-0">
+          Popular Properties
+        </h2>
+        <a href="#" class="btn-primary">
+          View all properties
+        </a>
+      </div>
+      
+      <!-- Property Slider -->
+      <div class="relative">
+        <div class="property-slider-container overflow-hidden">
+          <div class="property-slider" id="propertySlider">
+            
+            <!-- Property Card 1 -->
+            <div class="property-slide">
+              <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition duration-300 mx-2">
+                <div class="relative overflow-hidden group">
+                  <img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=600" 
+                       alt="Property" 
+                       class="w-full h-64 object-cover group-hover:scale-110 transition duration-300">
+                  <span class="absolute top-4 left-4 bg-[#1a5f7a] text-white px-4 py-2 rounded-full text-sm font-semibold">
+                    $1,291,000
+                  </span>
+                </div>
+                <div class="p-6">
+                  <p class="text-gray-500 mb-2">5232 California Fake, Ave. 21BC</p>
+                  <h3 class="text-xl font-semibold mb-4">California, USA</h3>
+                  <div class="flex items-center gap-6 mb-6 text-gray-600">
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                      </svg>
+                      <span>2 beds</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"></path>
+                      </svg>
+                      <span>2 baths</span>
+                    </div>
+                  </div>
+                  <a href="#" class="btn-secondary w-full text-center">See details</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Property Card 2 -->
+            <div class="property-slide">
+              <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition duration-300 mx-2">
+                <div class="relative overflow-hidden group">
+                  <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600" 
+                       alt="Property" 
+                       class="w-full h-64 object-cover group-hover:scale-110 transition duration-300">
+                  <span class="absolute top-4 left-4 bg-[#1a5f7a] text-white px-4 py-2 rounded-full text-sm font-semibold">
+                    $1,291,000
+                  </span>
+                </div>
+                <div class="p-6">
+                  <p class="text-gray-500 mb-2">5232 California Fake, Ave. 21BC</p>
+                  <h3 class="text-xl font-semibold mb-4">California, USA</h3>
+                  <div class="flex items-center gap-6 mb-6 text-gray-600">
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                      </svg>
+                      <span>2 beds</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"></path>
+                      </svg>
+                      <span>2 baths</span>
+                    </div>
+                  </div>
+                  <a href="#" class="btn-secondary w-full text-center">See details</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Property Card 3 -->
+            <div class="property-slide">
+              <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition duration-300 mx-2">
+                <div class="relative overflow-hidden group">
+                  <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600" 
+                       alt="Property" 
+                       class="w-full h-64 object-cover group-hover:scale-110 transition duration-300">
+                  <span class="absolute top-4 left-4 bg-[#1a5f7a] text-white px-4 py-2 rounded-full text-sm font-semibold">
+                    $1,291,000
+                  </span>
+                </div>
+                <div class="p-6">
+                  <p class="text-gray-500 mb-2">5232 California Fake, Ave. 21BC</p>
+                  <h3 class="text-xl font-semibold mb-4">California, USA</h3>
+                  <div class="flex items-center gap-6 mb-6 text-gray-600">
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                      </svg>
+                      <span>2 beds</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"></path>
+                      </svg>
+                      <span>2 baths</span>
+                    </div>
+                  </div>
+                  <a href="#" class="btn-secondary w-full text-center">See details</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Property Card 4 -->
+            <div class="property-slide">
+              <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition duration-300 mx-2">
+                <div class="relative overflow-hidden group">
+                  <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600" 
+                       alt="Property" 
+                       class="w-full h-64 object-cover group-hover:scale-110 transition duration-300">
+                  <span class="absolute top-4 left-4 bg-[#1a5f7a] text-white px-4 py-2 rounded-full text-sm font-semibold">
+                    $1,291,000
+                  </span>
+                </div>
+                <div class="p-6">
+                  <p class="text-gray-500 mb-2">5232 California Fake, Ave. 21BC</p>
+                  <h3 class="text-xl font-semibold mb-4">California, USA</h3>
+                  <div class="flex items-center gap-6 mb-6 text-gray-600">
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                      </svg>
+                      <span>2 beds</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"></path>
+                      </svg>
+                      <span>2 baths</span>
+                    </div>
+                  </div>
+                  <a href="#" class="btn-secondary w-full text-center">See details</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Property Card 5 -->
+            <div class="property-slide">
+              <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition duration-300 mx-2">
+                <div class="relative overflow-hidden group">
+                  <img src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=600" 
+                       alt="Property" 
+                       class="w-full h-64 object-cover group-hover:scale-110 transition duration-300">
+                  <span class="absolute top-4 left-4 bg-[#1a5f7a] text-white px-4 py-2 rounded-full text-sm font-semibold">
+                    $1,291,000
+                  </span>
+                </div>
+                <div class="p-6">
+                  <p class="text-gray-500 mb-2">5232 California Fake, Ave. 21BC</p>
+                  <h3 class="text-xl font-semibold mb-4">California, USA</h3>
+                  <div class="flex items-center gap-6 mb-6 text-gray-600">
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                      </svg>
+                      <span>2 beds</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"></path>
+                      </svg>
+                      <span>2 baths</span>
+                    </div>
+                  </div>
+                  <a href="#" class="btn-secondary w-full text-center">See details</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Property Card 6 -->
+            <div class="property-slide">
+              <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition duration-300 mx-2">
+                <div class="relative overflow-hidden group">
+                  <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600" 
+                       alt="Property" 
+                       class="w-full h-64 object-cover group-hover:scale-110 transition duration-300">
+                  <span class="absolute top-4 left-4 bg-[#1a5f7a] text-white px-4 py-2 rounded-full text-sm font-semibold">
+                    $1,291,000
+                  </span>
+                </div>
+                <div class="p-6">
+                  <p class="text-gray-500 mb-2">5232 California Fake, Ave. 21BC</p>
+                  <h3 class="text-xl font-semibold mb-4">California, USA</h3>
+                  <div class="flex items-center gap-6 mb-6 text-gray-600">
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                      </svg>
+                      <span>2 beds</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"></path>
+                      </svg>
+                      <span>2 baths</span>
+                    </div>
+                  </div>
+                  <a href="#" class="btn-secondary w-full text-center">See details</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Property Card 7 -->
+            <div class="property-slide">
+              <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition duration-300 mx-2">
+                <div class="relative overflow-hidden group">
+                  <img src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=600" 
+                       alt="Property" 
+                       class="w-full h-64 object-cover group-hover:scale-110 transition duration-300">
+                  <span class="absolute top-4 left-4 bg-[#1a5f7a] text-white px-4 py-2 rounded-full text-sm font-semibold">
+                    $1,291,000
+                  </span>
+                </div>
+                <div class="p-6">
+                  <p class="text-gray-500 mb-2">5232 California Fake, Ave. 21BC</p>
+                  <h3 class="text-xl font-semibold mb-4">California, USA</h3>
+                  <div class="flex items-center gap-6 mb-6 text-gray-600">
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                      </svg>
+                      <span>2 beds</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"></path>
+                      </svg>
+                      <span>2 baths</span>
+                    </div>
+                  </div>
+                  <a href="#" class="btn-secondary w-full text-center">See details</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Property Card 8 -->
+            <div class="property-slide">
+              <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition duration-300 mx-2">
+                <div class="relative overflow-hidden group">
+                  <img src="https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=600" 
+                       alt="Property" 
+                       class="w-full h-64 object-cover group-hover:scale-110 transition duration-300">
+                  <span class="absolute top-4 left-4 bg-[#1a5f7a] text-white px-4 py-2 rounded-full text-sm font-semibold">
+                    $1,291,000
+                  </span>
+                </div>
+                <div class="p-6">
+                  <p class="text-gray-500 mb-2">5232 California Fake, Ave. 21BC</p>
+                  <h3 class="text-xl font-semibold mb-4">California, USA</h3>
+                  <div class="flex items-center gap-6 mb-6 text-gray-600">
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                      </svg>
+                      <span>2 beds</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"></path>
+                      </svg>
+                      <span>2 baths</span>
+                    </div>
+                  </div>
+                  <a href="#" class="btn-secondary w-full text-center">See details</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Property Card 9 -->
+            <div class="property-slide">
+              <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition duration-300 mx-2">
+                <div class="relative overflow-hidden group">
+                  <img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=600" 
+                       alt="Property" 
+                       class="w-full h-64 object-cover group-hover:scale-110 transition duration-300">
+                  <span class="absolute top-4 left-4 bg-[#1a5f7a] text-white px-4 py-2 rounded-full text-sm font-semibold">
+                    $1,291,000
+                  </span>
+                </div>
+                <div class="p-6">
+                  <p class="text-gray-500 mb-2">5232 California Fake, Ave. 21BC</p>
+                  <h3 class="text-xl font-semibold mb-4">California, USA</h3>
+                  <div class="flex items-center gap-6 mb-6 text-gray-600">
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+                      </svg>
+                      <span>2 beds</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"></path>
+                      </svg>
+                      <span>2 baths</span>
+                    </div>
+                  </div>
+                  <a href="#" class="btn-secondary w-full text-center">See details</a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex justify-center gap-4 mt-8">
+          <button id="prevProperty" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-6 rounded-lg transition">
+            Prev
+          </button>
+          <button id="nextProperty" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-6 rounded-lg transition">
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="services" class="py-20 bg-gray-50">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <!-- Feature 1 -->
+        <div class="text-center p-8 bg-white rounded-xl shadow-md hover:shadow-xl transition duration-300">
+          <div class="w-16 h-16 bg-[#1a5f7a]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-[#1a5f7a]" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Our Properties</h3>
+          <p class="text-gray-600 mb-4">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Voluptates, accusamus.</p>
+          <a href="#" class="text-[#1a5f7a] font-medium hover:underline">Learn More →</a>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="text-center p-8 bg-white rounded-xl shadow-md hover:shadow-xl transition duration-300">
+          <div class="w-16 h-16 bg-[#1a5f7a]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-[#1a5f7a]" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"></path>
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Property for Sale</h3>
+          <p class="text-gray-600 mb-4">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Voluptates, accusamus.</p>
+          <a href="#" class="text-[#1a5f7a] font-medium hover:underline">Learn More →</a>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="text-center p-8 bg-white rounded-xl shadow-md hover:shadow-xl transition duration-300">
+          <div class="w-16 h-16 bg-[#1a5f7a]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-[#1a5f7a]" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"></path>
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">Real Estate Agent</h3>
+          <p class="text-gray-600 mb-4">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Voluptates, accusamus.</p>
+          <a href="#" class="text-[#1a5f7a] font-medium hover:underline">Learn More →</a>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="text-center p-8 bg-white rounded-xl shadow-md hover:shadow-xl transition duration-300">
+          <div class="w-16 h-16 bg-[#1a5f7a]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-[#1a5f7a]" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clip-rule="evenodd"></path>
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold mb-3">House for Sale</h3>
+          <p class="text-gray-600 mb-4">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Voluptates, accusamus.</p>
+          <a href="#" class="text-[#1a5f7a] font-medium hover:underline">Learn More →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="py-20 bg-white">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl md:text-4xl font-bold text-[#1a5f7a] mb-4">
+          Customer Says
+        </h2>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Testimonial 1 -->
+        <div class="bg-gray-50 p-8 rounded-xl">
+          <div class="flex items-center mb-4">
+            <img src="https://i.pravatar.cc/100?img=1" alt="Client" class="w-16 h-16 rounded-full mr-4">
+            <div>
+              <h4 class="font-semibold text-lg">James Smith</h4>
+              <p class="text-gray-500 text-sm">Designer, Co-founder</p>
+            </div>
+          </div>
+          <div class="flex mb-4 text-yellow-400">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+          </div>
+          <p class="text-gray-600 italic">"Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts. Separated they live in Bookmarksgrove right at the coast of the Semantics, a large language ocean."</p>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="bg-gray-50 p-8 rounded-xl">
+          <div class="flex items-center mb-4">
+            <img src="https://i.pravatar.cc/100?img=2" alt="Client" class="w-16 h-16 rounded-full mr-4">
+            <div>
+              <h4 class="font-semibold text-lg">Mike Houston</h4>
+              <p class="text-gray-500 text-sm">Designer, Co-founder</p>
+            </div>
+          </div>
+          <div class="flex mb-4 text-yellow-400">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+          </div>
+          <p class="text-gray-600 italic">"Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts. Separated they live in Bookmarksgrove right at the coast of the Semantics, a large language ocean."</p>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="bg-gray-50 p-8 rounded-xl">
+          <div class="flex items-center mb-4">
+            <img src="https://i.pravatar.cc/100?img=3" alt="Client" class="w-16 h-16 rounded-full mr-4">
+            <div>
+              <h4 class="font-semibold text-lg">Cameron Webster</h4>
+              <p class="text-gray-500 text-sm">Designer, Co-founder</p>
+            </div>
+          </div>
+          <div class="flex mb-4 text-yellow-400">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+          </div>
+          <p class="text-gray-600 italic">"Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts. Separated they live in Bookmarksgrove right at the coast of the Semantics, a large language ocean."</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section with Stats -->
+  <section id="about" class="py-20 bg-gray-50">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl md:text-4xl font-bold text-gray-700 mb-4">
+          Let's find home that's perfect for you
+        </h2>
+        <p class="text-gray-600 max-w-2xl mx-auto">
+          Lorem ipsum dolor sit amet consectetur adipisicing elit. Numquam enim pariatur similique debitis vel nisi qui reprehenderit.
+        </p>
+      </div>
+      
+      <div class="grid md:grid-cols-2 gap-6 items-start">
+        <div class="space-y-8 ml-10">
+          <div class="flex items-start">
+            <div class="w-12 h-12 bg-gray-700/10 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+              <svg class="w-6 h-6 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-xl font-semibold mb-2">2M Properties</h3>
+              <p class="text-gray-600">Lorem ipsum dolor sit amet consectetur adipisicing elit</p>
+            </div>
+          </div>
+          
+          <div class="flex items-start">
+            <div class="w-12 h-12 bg-gray-700/10 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+              <svg class="w-6 h-6 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-xl font-semibold mb-2">Top Rated Agents</h3>
+              <p class="text-gray-600">Lorem ipsum dolor sit amet consectetur adipisicing elit</p>
+            </div>
+          </div>
+          
+          <div class="flex items-start">
+            <div class="w-12 h-12 bg-gray-700/10 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+              <svg class="w-6 h-6 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-xl font-semibold mb-2">Legit Properties</h3>
+              <p class="text-gray-600">Lorem ipsum dolor sit amet consectetur adipisicing elit</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <img src="https://themewagon.github.io/property/images/hero_bg_3.jpg" 
+               alt="About" 
+               class="w-160 h-128 shadow-lg">
+        </div>
+      </div>
+    </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-6 mt-16">
+    <div class="text-center">
+      <div class="text-4xl md:text-5xl font-bold text-gray-700 mb-2">3298</div>
+      <div class="text-gray-600"># of Buy Properties</div>
+    </div>
+    <div class="text-center">
+      <div class="text-4xl md:text-5xl font-bold text-gray-700 mb-2">2181</div>
+      <div class="text-gray-600"># of Sell Properties</div>
+    </div>
+    <div class="text-center">
+      <div class="text-4xl md:text-5xl font-bold text-gray-700 mb-2">9316</div>
+      <div class="text-gray-600"># of All Properties</div>
+    </div>
+    <div class="text-center">
+      <div class="text-4xl md:text-5xl font-bold text-gray-700 mb-2">7191</div>
+      <div class="text-gray-600"># of Agents</div>
+    </div>
+  </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="py-20 bg-white text-white">
+    <div class="container mx-auto px-4 text-center">
+      <h2 class="text-3xl md:text-4xl font-bold mb-6 text-gray-700">
+        Be a part of our growing real state agents
+      </h2>
+      <a href="#" class="inline-block bg-[#005555] text-white font-semibold py-4 px-8 rounded-lg hover:bg-[#038383] transition duration-300">
+        Apply for Real Estate agent
+      </a>
+    </div>
+  </section>
+
+  <!-- Team Section -->
+  <section class="py-20 bg-white">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl md:text-4xl font-bold text-[#005555] mb-4">
+          Our Agents
+        </h2>
+        <p class="text-gray-600 max-w-2xl mx-auto">
+          Lorem ipsum dolor sit amet consectetur adipisicing elit. Numquam enim pariatur similique debitis vel nisi qui reprehenderit totam? Quod maiores.
+        </p>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Agent 1 -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition duration-300">
+          <img src="https://themewagon.github.io/property/images/person_1-min.jpg" alt="Agent" class="w-full h-80 object-cover">
+          <div class="p-6">
+            <h3 class="text-2xl font-semibold mb-2">James Doe</h3>
+            <p class="text-[#1a5f7a] mb-4">Real Estate Agent</p>
+            <p class="text-gray-600 mb-6">
+              Lorem ipsum dolor sit amet consectetur adipisicing elit. Facere officiis inventore cumque tenetur laboriosam, minus culpa doloremque odio, neque molestias?
+            </p>
+            <div class="flex space-x-4">
+              <a href="#" class="text-gray-400 hover:text-[#1a5f7a] transition">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"></path></svg>
+              </a>
+              <a href="#" class="text-gray-400 hover:text-[#1a5f7a] transition">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"></path></svg>
+              </a>
+              <a href="#" class="text-gray-400 hover:text-[#1a5f7a] transition">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z"></path></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agent 2 -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition duration-300">
+          <img src="https://themewagon.github.io/property/images/person_2-min.jpg" alt="Agent" class="w-full h-80 object-cover">
+          <div class="p-6">
+            <h3 class="text-2xl font-semibold mb-2">Jean Smith</h3>
+            <p class="text-[#1a5f7a] mb-4">Real Estate Agent</p>
+            <p class="text-gray-600 mb-6">
+              Lorem ipsum dolor sit amet consectetur adipisicing elit. Facere officiis inventore cumque tenetur laboriosam, minus culpa doloremque odio, neque molestias?
+            </p>
+            <div class="flex space-x-4">
+              <a href="#" class="text-gray-400 hover:text-[#1a5f7a] transition">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"></path></svg>
+              </a>
+              <a href="#" class="text-gray-400 hover:text-[#1a5f7a] transition">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"></path></svg>
+              </a>
+              <a href="#" class="text-gray-400 hover:text-[#1a5f7a] transition">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z"></path></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agent 3 -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition duration-300">
+          <img src="https://themewagon.github.io/property/images/person_3-min.jpg" alt="Agent" class="w-full h-80 object-cover">
+          <div class="p-6">
+            <h3 class="text-2xl font-semibold mb-2">Alicia Huston</h3>
+            <p class="text-[#1a5f7a] mb-4">Real Estate Agent</p>
+            <p class="text-gray-600 mb-6">
+              Lorem ipsum dolor sit amet consectetur adipisicing elit. Facere officiis inventore cumque tenetur laboriosam, minus culpa doloremque odio, neque molestias?
+            </p>
+            <div class="flex space-x-4">
+              <a href="#" class="text-gray-400 hover:text-[#1a5f7a] transition">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"></path></svg>
+              </a>
+              <a href="#" class="text-gray-400 hover:text-[#1a5f7a] transition">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"></path></svg>
+              </a>
+              <a href="#" class="text-gray-400 hover:text-[#1a5f7a] transition">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z"></path></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact" class="bg-[#efefef] text-white py-16">
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-8">
+        <!-- Contact -->
+        <div>
+          <h3 class="text-sm font-bold mb-6 text-gray-800">CONTACT</h3>
+          <ul class="space-y-3 text-gray-500">
+            <li>43 Raymouth Rd. Baltemoer, London 3910</li>
+            <li><a href="tel:+11234567890" class="hover:text-gray-700 underline">+1(123)-456-7890</a></li>
+            <li><a href="tel:+11234567890" class="hover:text-gray-700 underline">+1(123)-456-7890</a></li>
+            <li><a href="mailto:info@mydomain.com" class="hover:text-gray-700 underline">info@mydomain.com</a></li>
+          </ul>
+        </div>
+
+        <!-- Sources -->
+        <div>
+          <h3 class="text-sm font-bold mb-6 text-gray-800">SOURCES</h3>
+          <div class="grid grid-cols-2 gap-x-8">
+            <ul class="space-y-3">
+              <li><a href="#" class="text-gray-500 hover:text-gray-700 underline">About us</a></li>
+              <li><a href="#" class="text-gray-500 hover:text-gray-700 underline">Services</a></li>
+              <li><a href="#" class="text-gray-500 hover:text-gray-700 underline">Vision</a></li>
+              <li><a href="#" class="text-gray-500 hover:text-gray-700 underline">Mission</a></li>
+              <li><a href="#" class="text-gray-500 hover:text-gray-700 underline">Terms</a></li>
+              <li><a href="#" class="text-gray-500 hover:text-gray-700 underline">Privacy</a></li>
+            </ul>
+            <ul class="space-y-3">
+              <li><a href="#" class="text-gray-500 hover:text-gray-700 underline">Partners</a></li>
+              <li><a href="#" class="text-gray-500 hover:text-gray-700 underline">Business</a></li>
+              <li><a href="#" class="text-gray-500 hover:text-gray-700 underline">Careers</a></li>
+              <li><a href="#" class="text-gray-500 hover:text-gray-700 underline">Blog</a></li>
+              <li><a href="#" class="text-gray-500 hover:text-gray-700 underline">FAQ</a></li>
+              <li><a href="#" class="text-gray-500 hover:text-gray-700 underline">Creative</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Links -->
+        <div>
+          <h3 class="text-sm font-bold mb-6 text-gray-800">LINKS</h3>
+          <ul class="space-y-3 mb-8">
+            <li><a href="#" class="text-gray-500 hover:text-gray-700 underline">Our Vision</a></li>
+            <li><a href="#" class="text-gray-500 hover:text-gray-700 underline">About us</a></li>
+            <li><a href="#" class="text-gray-500 hover:text-gray-700 underline">Contact us</a></li>
+          </ul>
+          
+          <!-- Social Icons -->
+          <div class="flex gap-3">
+            <a href="#" class="w-10 h-10 bg-gray-300 hover:bg-gray-400 rounded-full flex items-center justify-center text-gray-600 transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+            <a href="#" class="w-10 h-10 bg-gray-300 hover:bg-gray-400 rounded-full flex items-center justify-center text-gray-600 transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+            </a>
+            <a href="#" class="w-10 h-10 bg-gray-300 hover:bg-gray-400 rounded-full flex items-center justify-center text-gray-600 transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+            </a>
+            <a href="#" class="w-10 h-10 bg-gray-300 hover:bg-gray-400 rounded-full flex items-center justify-center text-gray-600 transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+            </a>
+            <a href="#" class="w-10 h-10 bg-gray-300 hover:bg-gray-400 rounded-full flex items-center justify-center text-gray-600 transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm-2 16h-2v-6h2v6zm-1-6.891c-.607 0-1.1-.496-1.1-1.109 0-.612.492-1.109 1.1-1.109s1.1.497 1.1 1.109c0 .613-.493 1.109-1.1 1.109zm8 6.891h-1.998v-2.861c0-1.881-2.002-1.722-2.002 0v2.861h-2v-6h2v1.093c.872-1.616 4-1.736 4 1.548v3.359z"/></svg>
+            </a>
+            <a href="#" class="w-10 h-10 bg-gray-300 hover:bg-gray-400 rounded-full flex items-center justify-center text-gray-600 transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm-2.917 16.083c-2.258 0-4.083-1.825-4.083-4.083s1.825-4.083 4.083-4.083c1.103 0 2.024.402 2.735 1.067l-1.107 1.068c-.304-.292-.834-.63-1.628-.63-1.394 0-2.531 1.155-2.531 2.579 0 1.424 1.138 2.579 2.531 2.579 1.616 0 2.224-1.162 2.316-1.762h-2.316v-1.4h3.855c.036.204.064.408.064.677.001 2.332-1.563 3.988-3.919 3.988zm9.917-3.5h-1.75v1.75h-1.167v-1.75h-1.75v-1.166h1.75v-1.75h1.167v1.75h1.75v1.166z"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-8 text-center text-gray-400">
+        <p>&copy; <script>document.write(new Date().getFullYear());</script> Property. All Rights Reserved. &mdash; Designed with love by Yusif</p>
+        <p class="mt-2">Distributed By Yusif</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript -->
+  <script>
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+    const mobileMenuSidebar = document.getElementById('mobileMenuSidebar');
+    const mobileMenuClose = document.getElementById('mobileMenuClose');
+
+    function openMobileMenu(e) {
+      e.preventDefault();
+      mobileMenuOverlay.classList.add('active');
+      mobileMenuSidebar.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobileMenu() {
+      mobileMenuOverlay.classList.remove('active');
+      mobileMenuSidebar.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    mobileMenuBtn.addEventListener('click', openMobileMenu);
+    mobileMenuClose.addEventListener('click', closeMobileMenu);
+    mobileMenuOverlay.addEventListener('click', closeMobileMenu);
+
+    // Mobile Menu Dropdowns
+    const mobileMenuItems = document.querySelectorAll('.mobile-menu-nav .has-children > a');
+    mobileMenuItems.forEach(item => {
+      item.addEventListener('click', function(e) {
+        e.preventDefault();
+        const parent = this.parentElement;
+        parent.classList.toggle('active');
+      });
+    });
+
+    // Hero Slider
+    let currentHeroSlide = 0;
+    const heroSlides = document.querySelectorAll('.hero-slide-item');
+    
+    function showHeroSlide(index) {
+      heroSlides.forEach((slide, i) => {
+        slide.classList.remove('active');
+        if (i === index) {
+          slide.classList.add('active');
+        }
+      });
+    }
+    
+    function nextHeroSlide() {
+      currentHeroSlide = (currentHeroSlide + 1) % heroSlides.length;
+      showHeroSlide(currentHeroSlide);
+    }
+    
+    // Auto-advance hero slider every 5 seconds
+    setInterval(nextHeroSlide, 5000);
+
+    // Property Slider
+    const propertySlider = document.getElementById('propertySlider');
+    const prevBtn = document.getElementById('prevProperty');
+    const nextBtn = document.getElementById('nextProperty');
+    let currentPropertyIndex = 0;
+    
+    function getVisibleSlides() {
+      if (window.innerWidth >= 1024) return 3;
+      if (window.innerWidth >= 768) return 2;
+      return 1;
+    }
+    
+    function updatePropertySlider() {
+      const visibleSlides = getVisibleSlides();
+      const slideWidth = 100 / visibleSlides;
+      const translateX = -(currentPropertyIndex * slideWidth);
+      propertySlider.style.transform = `translateX(${translateX}%)`;
+    }
+    
+    prevBtn.addEventListener('click', () => {
+      const totalSlides = propertySlider.children.length;
+      const visibleSlides = getVisibleSlides();
+      const maxIndex = totalSlides - visibleSlides;
+      
+      if (currentPropertyIndex > 0) {
+        currentPropertyIndex--;
+        updatePropertySlider();
+      }
+    });
+    
+    nextBtn.addEventListener('click', () => {
+      const totalSlides = propertySlider.children.length;
+      const visibleSlides = getVisibleSlides();
+      const maxIndex = totalSlides - visibleSlides;
+      
+      if (currentPropertyIndex < maxIndex) {
+        currentPropertyIndex++;
+        updatePropertySlider();
+      }
+    });
+    
+    window.addEventListener('resize', () => {
+      currentPropertyIndex = 0;
+      updatePropertySlider();
+    });
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }
+      });
+    });
+
+    // Counter Animation
+    function animateCounter(element) {
+      const target = parseInt(element.textContent);
+      const duration = 2000;
+      const increment = target / (duration / 16);
+      let current = 0;
+      
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+          element.textContent = target;
+          clearInterval(timer);
+        } else {
+          element.textContent = Math.floor(current);
+        }
+      }, 16);
+    }
+
+    // Trigger counter animation when in viewport
+    const counters = document.querySelectorAll('.text-4xl, .text-5xl');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && entry.target.classList.contains('text-4xl') || entry.target.classList.contains('text-5xl')) {
+          const counterText = entry.target.textContent;
+          if (!isNaN(parseInt(counterText))) {
+            animateCounter(entry.target);
+            observer.unobserve(entry.target);
+          }
+        }
+      });
+    }, { threshold: 0.5 });
+    
+    counters.forEach(counter => observer.observe(counter));
+  </script>
+</body>
+</html>
